@@ -349,7 +349,7 @@ The screenshots in `docs/` are from that run.
 
 ## 12. Tests
 
-Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests).
+Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests). GitHub Actions runs both on a clean Linux machine for every push, plus `flutter analyze` and a `dart format` check (`.github/workflows/tests.yml`).
 
 | Test file | What it proves |
 |---|---|
