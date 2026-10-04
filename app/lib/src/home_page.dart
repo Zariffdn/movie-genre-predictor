@@ -32,9 +32,13 @@ class _HomePageState extends State<HomePage> {
     FocusScope.of(context).unfocus();
     if (_plot.text.trim().isEmpty) {
       setState(() => _prediction = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Type or paste a plot summary first.')),
-      );
+      // Drop any messages already showing or queued. Otherwise every extra tap
+      // queues another copy, and each one stays on screen for four seconds.
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(content: Text('Type or paste a plot summary first.')),
+        );
       return;
     }
     setState(() => _prediction = widget.model.predict(_plot.text));

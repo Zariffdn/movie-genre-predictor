@@ -64,6 +64,15 @@ void main() {
 
     expect(find.text('Type or paste a plot summary first.'), findsOneWidget);
     expect(find.text('Predicted genres'), findsNothing);
+
+    // Two more quick taps replace the message instead of queueing copies, so
+    // six seconds later (one 4-second message plus its animations) it's gone.
+    await tester.tap(find.text('Predict genres'));
+    await tester.tap(find.text('Predict genres'));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Type or paste a plot summary first.'), findsNothing);
   });
 
   testWidgets('text with no known words shows no genres at all', (
