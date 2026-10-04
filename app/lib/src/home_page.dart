@@ -28,7 +28,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _predict() {
-    FocusScope.of(context).unfocus(); // hide the keyboard so the results are visible
+    // Hide the keyboard so the results are visible.
+    FocusScope.of(context).unfocus();
     if (_plot.text.trim().isEmpty) {
       setState(() => _prediction = null);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -54,9 +55,11 @@ class _HomePageState extends State<HomePage> {
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'About the model',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => AboutPage(metrics: widget.model.testMetrics),
-            )),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AboutPage(metrics: widget.model.testMetrics),
+              ),
+            ),
           ),
         ],
       ),
@@ -71,7 +74,8 @@ class _HomePageState extends State<HomePage> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: 'Plot summary',
-                hintText: 'Describe what happens in a movie. A paragraph works best.',
+                hintText:
+                    'Describe what happens in a movie. A paragraph works best.',
                 border: const OutlineInputBorder(),
                 alignLabelWithHint: true,
                 suffixIcon: IconButton(
@@ -102,7 +106,8 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const SizedBox(height: 24),
-            if (_prediction case final prediction?) _Results(prediction: prediction),
+            if (_prediction case final prediction?)
+              _Results(prediction: prediction),
           ],
         ),
       ),
@@ -151,7 +156,9 @@ class _Results extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(
-            predicted.isEmpty ? 'No genre passed its threshold' : 'Predicted genres',
+            predicted.isEmpty
+                ? 'No genre passed its threshold'
+                : 'Predicted genres',
             style: theme.textTheme.titleLarge,
           ),
         ),
@@ -169,7 +176,8 @@ class _Results extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(genre.genre),
                 trailing: Text(
-                    '${_percent(genre.probability, roundDown: true)}  (needs ${_percent(genre.threshold)})'),
+                  '${_percent(genre.probability, roundDown: true)}  (needs ${_percent(genre.threshold)})',
+                ),
               ),
           ],
         ),
@@ -194,24 +202,41 @@ class _GenreCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(genre.genre, style: theme.textTheme.titleMedium)),
-                Text(_percent(genre.probability), style: theme.textTheme.titleMedium),
+                Expanded(
+                  child: Text(genre.genre, style: theme.textTheme.titleMedium),
+                ),
+                Text(
+                  _percent(genre.probability),
+                  style: theme.textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            _ProbabilityBar(probability: genre.probability, threshold: genre.threshold),
+            _ProbabilityBar(
+              probability: genre.probability,
+              threshold: genre.threshold,
+            ),
             const SizedBox(height: 4),
-            Text('Threshold ${_percent(genre.threshold)}', style: theme.textTheme.bodySmall),
+            Text(
+              'Threshold ${_percent(genre.threshold)}',
+              style: theme.textTheme.bodySmall,
+            ),
             if (genre.topWords.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('Words that pointed here', style: theme.textTheme.labelMedium),
+              Text(
+                'Words that pointed here',
+                style: theme.textTheme.labelMedium,
+              ),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
                   for (final word in genre.topWords)
-                    Chip(label: Text(word.word), visualDensity: VisualDensity.compact),
+                    Chip(
+                      label: Text(word.word),
+                      visualDensity: VisualDensity.compact,
+                    ),
                 ],
               ),
             ],
@@ -251,7 +276,10 @@ class _ProbabilityBar extends StatelessWidget {
                 left: constraints.maxWidth * threshold - 1,
                 top: -3,
                 bottom: -3,
-                child: Container(width: 2, color: Theme.of(context).colorScheme.onSurface),
+                child: Container(
+                  width: 2,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ],
           ),

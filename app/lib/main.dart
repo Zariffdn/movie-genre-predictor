@@ -49,11 +49,15 @@ class _GenreAppState extends State<GenreApp> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Scaffold(
-              body: Center(child: Text('Could not load the model:\n${snapshot.error}')),
+              body: Center(
+                child: Text('Could not load the model:\n${snapshot.error}'),
+              ),
             );
           }
           if (!snapshot.hasData) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
           }
           return HomePage(model: snapshot.data!);
         },

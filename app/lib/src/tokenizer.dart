@@ -12,5 +12,6 @@
 /// either way.
 final _token = RegExp(r'[A-Za-z]{2,}');
 
-List<String> tokenize(String text) =>
-    [for (final match in _token.allMatches(text)) match[0]!.toLowerCase()];
+List<String> tokenize(String text) => [
+  for (final match in _token.allMatches(text)) match[0]!.toLowerCase(),
+];

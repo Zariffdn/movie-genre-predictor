@@ -19,8 +19,14 @@ void main() {
 
   setUpAll(() {
     model = GenreModel.fromJson(
-        jsonDecode(File('assets/model.json').readAsStringSync()) as Map<String, dynamic>);
-    cases = jsonDecode(File('test/fixtures/parity_cases.json').readAsStringSync())['cases'] as List;
+      jsonDecode(File('assets/model.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    cases =
+        jsonDecode(
+              File('test/fixtures/parity_cases.json').readAsStringSync(),
+            )['cases']
+            as List;
   });
 
   test('the fixture has cases where each genre is predicted', () {
@@ -36,7 +42,8 @@ void main() {
   test('tokens, probabilities, decisions and top words match Python', () {
     for (final (i, c) in cases.indexed) {
       final text = c['text'] as String;
-      final reason = 'case $i: "${text.length > 60 ? '${text.substring(0, 60)}...' : text}"';
+      final reason =
+          'case $i: "${text.length > 60 ? '${text.substring(0, 60)}...' : text}"';
 
       expect(tokenize(text), c['tokens'], reason: reason);
 
@@ -46,14 +53,25 @@ void main() {
         final where = '$reason, ${expected['name']}';
         expect(actual.genre, expected['name'], reason: where);
         // model.json stores weights to 7 decimal places, so allow a tiny difference.
-        expect(actual.probability, closeTo(expected['probability'] as double, 1e-6), reason: where);
+        expect(
+          actual.probability,
+          closeTo(expected['probability'] as double, 1e-6),
+          reason: where,
+        );
         expect(actual.isPredicted, expected['predicted'], reason: where);
 
         final expectedWords = expected['top_words'] as List;
-        expect([for (final w in actual.topWords) w.word], [for (final w in expectedWords) w[0]],
-            reason: where);
+        expect(
+          [for (final w in actual.topWords) w.word],
+          [for (final w in expectedWords) w[0]],
+          reason: where,
+        );
         for (final (k, word) in actual.topWords.indexed) {
-          expect(word.contribution, closeTo(expectedWords[k][1] as double, 1e-9), reason: where);
+          expect(
+            word.contribution,
+            closeTo(expectedWords[k][1] as double, 1e-9),
+            reason: where,
+          );
         }
       }
     }

@@ -18,11 +18,13 @@ const topWordCount = 5;
 ///     probability reaches that genre's threshold.
 class GenreModel {
   GenreModel._(this._vocabulary, this._idf, this.genres, this.testMetrics)
-      : _index = {for (final (i, word) in _vocabulary.indexed) word: i};
+    : _index = {for (final (i, word) in _vocabulary.indexed) word: i};
 
   factory GenreModel.fromJson(Map<String, dynamic> json) {
     if (json['format_version'] != 1) {
-      throw FormatException('Unsupported model format: ${json['format_version']}');
+      throw FormatException(
+        'Unsupported model format: ${json['format_version']}',
+      );
     }
     return GenreModel._(
       List<String>.from(json['vocabulary'] as List),
@@ -83,12 +85,14 @@ class GenreModel {
       for (final contribution in contributions.values) {
         logit += contribution;
       }
-      results.add(GenrePrediction(
-        genre: genre.name,
-        probability: sigmoid(logit),
-        threshold: genre.threshold,
-        topWords: _topWords(contributions),
-      ));
+      results.add(
+        GenrePrediction(
+          genre: genre.name,
+          probability: sigmoid(logit),
+          threshold: genre.threshold,
+          topWords: _topWords(contributions),
+        ),
+      );
     }
     return Prediction(genres: results, knownWordCount: vector.length);
   }
@@ -119,10 +123,10 @@ double sigmoid(double z) {
 /// intercept, and the decision threshold tuned on validation data.
 class Genre {
   Genre.fromJson(Map<String, dynamic> json)
-      : name = json['name'] as String,
-        threshold = (json['threshold'] as num).toDouble(),
-        intercept = (json['intercept'] as num).toDouble(),
-        weights = _toFloat64List(json['weights'] as List);
+    : name = json['name'] as String,
+      threshold = (json['threshold'] as num).toDouble(),
+      intercept = (json['intercept'] as num).toDouble(),
+      weights = _toFloat64List(json['weights'] as List);
 
   final String name;
   final double threshold;
@@ -182,17 +186,18 @@ class WordContribution {
 /// The test-set scores that training/train.py stores in model.json.
 class TestMetrics {
   TestMetrics.fromJson(Map<String, dynamic> json)
-      : testMovies = json['test_movies'] as int,
-        microF1 = (json['micro_f1'] as num).toDouble(),
-        macroF1 = (json['macro_f1'] as num).toDouble(),
-        macroF1Interval = (
-          ((json['macro_f1_95ci'] as List)[0] as num).toDouble(),
-          ((json['macro_f1_95ci'] as List)[1] as num).toDouble(),
-        ),
-        perGenre = {
-          for (final MapEntry(:key, :value) in (json['per_genre'] as Map<String, dynamic>).entries)
-            key: GenreMetrics.fromJson(value as Map<String, dynamic>),
-        };
+    : testMovies = json['test_movies'] as int,
+      microF1 = (json['micro_f1'] as num).toDouble(),
+      macroF1 = (json['macro_f1'] as num).toDouble(),
+      macroF1Interval = (
+        ((json['macro_f1_95ci'] as List)[0] as num).toDouble(),
+        ((json['macro_f1_95ci'] as List)[1] as num).toDouble(),
+      ),
+      perGenre = {
+        for (final MapEntry(:key, :value)
+            in (json['per_genre'] as Map<String, dynamic>).entries)
+          key: GenreMetrics.fromJson(value as Map<String, dynamic>),
+      };
 
   final int testMovies;
   final double microF1;
@@ -205,11 +210,11 @@ class TestMetrics {
 
 class GenreMetrics {
   GenreMetrics.fromJson(Map<String, dynamic> json)
-      : precision = (json['precision'] as num).toDouble(),
-        recall = (json['recall'] as num).toDouble(),
-        f1 = (json['f1'] as num).toDouble(),
-        support = json['support'] as int,
-        alwaysYesF1 = (json['always_yes_f1'] as num).toDouble();
+    : precision = (json['precision'] as num).toDouble(),
+      recall = (json['recall'] as num).toDouble(),
+      f1 = (json['f1'] as num).toDouble(),
+      support = json['support'] as int,
+      alwaysYesF1 = (json['always_yes_f1'] as num).toDouble();
 
   final double precision;
   final double recall;
