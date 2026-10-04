@@ -53,7 +53,7 @@ void main() {
     );
   });
 
-  testWidgets('an empty box asks for a plot instead of predicting', (
+  testWidgets('an empty box asks for a plot; extra taps do not queue copies', (
     tester,
   ) async {
     await tester.pumpWidget(GenreApp(loadModel: () async => model));
@@ -65,8 +65,11 @@ void main() {
     expect(find.text('Type or paste a plot summary first.'), findsOneWidget);
     expect(find.text('Predicted genres'), findsNothing);
 
-    // Two more quick taps replace the message instead of queueing copies, so
-    // six seconds later (one 4-second message plus its animations) it's gone.
+    // Once the message has fully slid in, two more quick taps replace it
+    // instead of queueing copies, so six seconds later (one 4-second message
+    // plus its animations) it's gone. Without the wait, the taps would end it
+    // in its first frame, and a fix that still queues copies would pass too.
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Predict genres'));
     await tester.tap(find.text('Predict genres'));
     for (var i = 0; i < 60; i++) {
