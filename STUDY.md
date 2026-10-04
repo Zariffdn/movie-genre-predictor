@@ -6,7 +6,7 @@ Every number here comes from a real run:
 - the scores come from `training/train.py` and are saved in `training/results/`;
 - the comparisons between settings come from `training/experiments.py` and are saved in `training/results/experiments.txt`;
 - the two tables in §13 come from `training/top_words.py`;
-- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, the genre-map gaps (§3), the vocabulary tie (§9), and the Stooges and Bollywood breakdowns (§8 and §13).
+- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, the genre-map gaps (§3), the Drama-and-Comedy baseline (§8), the vocabulary tie (§9), and the Stooges and Bollywood breakdowns (§8 and §13).
 
 **Contents**
 
@@ -233,6 +233,7 @@ Open `training/evaluate.py` and step 4 of `training/train.py`.
 
 **Baselines give the numbers meaning.**
 - *Always yes* (tag every movie with every genre): recall is 1 and precision equals prevalence, so F1 = 2p / (1 + p). That gives micro 0.257 and macro 0.239. Drama's always-yes F1 is 0.688 just because half of all movies are dramas, which is why Drama's 0.776 is less impressive than Western's 0.746 against a baseline of 0.052.
+- *Always Drama and Comedy* (the two most common genres): micro-F1 0.407 and per-movie F1 0.420. For those two averages it's a stronger guess than always-yes, and no other fixed set of genres does better on the training data. For a single genre, and so for macro-F1, always-yes is still the best a guess that ignores the plot can do.
 - *Same model at 0.5*: shows what threshold tuning bought (see §7).
 
 **Bootstrap confidence intervals** (`bootstrap_f1`). The test set is one sample of movies, and a different sample would give a slightly different score. The code resamples the 5,760 test movies *with replacement* 1,000 times and scores each resample. The middle 95% is the interval: micro-F1 0.636–0.649, macro-F1 0.588–0.608. The ±0.01 tells you not to read much into differences smaller than that.

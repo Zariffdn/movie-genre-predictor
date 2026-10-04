@@ -59,7 +59,8 @@ Scored once on a held-out test set of 5,760 movies that played no part in traini
 | *macro average* | | | 0.559 | 0.649 | **0.598** | 0.588 | 0.239 |
 
 - **Confidence intervals:** the 95% bootstrap intervals are micro-F1 0.636 to 0.649 and macro-F1 0.588 to 0.608.
-- **F1 always-yes** tags every movie with the genre. That's the floor any real model has to beat. It's high for Drama only because half of all movies are dramas.
+- **F1 always-yes** tags every movie with the genre. That's the floor any real model has to beat on that genre. It's high for Drama only because half of all movies are dramas.
+- **Micro-F1 has a stronger floor:** always guessing Drama and Comedy, the two most common genres, gets 0.407 ([details](STUDY.md#8-evaluation)).
 - **F1 at 0.5** is the same model without tuned thresholds. Tuning adds about +0.01 macro-F1 overall.
   - It helped 9 genres, most of all Western (+0.064) and Family (+0.047).
   - It tied for Thriller.
