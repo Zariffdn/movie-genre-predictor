@@ -1,0 +1,5 @@
+# Check text files out with LF line endings on every platform. train.py writes
+# LF, so on Windows a retrain that reproduces the committed files exactly no
+# longer shows them as modified in `git status`. Binary files (PDF, Office,
+# PNG) are detected automatically and left alone.
+* text=auto eol=lf
