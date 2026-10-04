@@ -30,7 +30,7 @@ Every number here comes from a real run:
 
 ## 1. The 30-second pitch
 
-> "It's a Flutter app that predicts a movie's genres from its plot summary, and it runs entirely on the phone. I built a TF-IDF plus logistic regression model in Python from about 38,000 Wikipedia plot summaries, split into training, validation and test sets. It's one yes/no classifier per genre, with a decision threshold tuned for each genre on validation data. I exported the weights to JSON and wrote the prediction in plain Dart. There's no server, and the Android release build doesn't even request internet permission. A test checks that the Dart code reproduces the Python model's probabilities to within a millionth. On a held-out test set it gets a micro-F1 of 0.64 and a macro-F1 of 0.60, against 0.26 and 0.24 for a baseline that tags every genre. The app also shows which words drove each prediction. Because the model is linear, that breakdown of the score is exact."
+> "It's a Flutter app that predicts a movie's genres from its plot summary, and it runs entirely on the phone. I built a TF-IDF plus logistic regression model in Python from about 38,000 Wikipedia plot summaries, split into training, validation and test sets. It's one yes/no classifier per genre, with a decision threshold tuned for each genre on validation data. I exported the weights to JSON and wrote the prediction in plain Dart. There's no server, and the Android release build doesn't even request internet permission. A test checks that the Dart code reproduces the Python model's probabilities to within a millionth. On a held-out test set it gets a macro-F1 of 0.60, against 0.24 for a baseline that tags every genre, and a micro-F1 of 0.64, against 0.41 for always guessing Drama and Comedy. The app also shows which words drove each prediction. Because the model is linear, that breakdown of the score is exact."
 
 ## 2. The big picture
 
@@ -74,9 +74,9 @@ Action, Adventure, Comedy, Crime, Drama, Family, Fantasy, Horror, Musical, Myste
 
 A sub-genre can count toward several genres ("Romantic comedy" → Comedy and Romance; "Crime Thriller" → Crime and Thriller). The map is hand-written, and that's deliberate: it's short and readable. It isn't complete, though:
 - The plain label "Crime" (on 26 movies with plots) is missing, so 18 of the kept movies lack a Crime tag they should have.
-- About 40 other labels that contain a genre's name are missing too, such as "Animated Musical", "Spaghetti Western", "Comedy horror" (even though "Horror Comedy" is mapped) and "Romantic fantasy". Most of their movies carry a mapped label for that genre anyway, but "Animated Musical" alone leaves 24 kept movies without a Musical tag.
+- About 40 other labels that contain a genre's name are missing too, such as "Animated Musical", "Spaghetti Western", "Comedy horror" (even though "Horror Comedy" is mapped) and "Romantic fantasy". Most of their movies carry a mapped label for that genre anyway, but "Animated Musical" alone leaves 24 kept movies without a Musical tag. Eleven movies tagged "Spaghetti Western" were dropped altogether, because none of their labels is in the map.
 
-All told, each genre is missing its tag on under 2% of its movies, and the test set is missing about 0.2% of its tags. That's too few to move the overall scores much. Fixing the gaps means retraining, which changes every number, so they're left as a known limitation.
+All told, each genre is missing its tag on under 2% of its kept movies, and the test set is missing about 0.2% of its tags. That's too few to move the overall scores much. Fixing the gaps means retraining, which changes every number, so they're left as a known limitation.
 
 A movie whose labels map to none of the 15 is **dropped**, not treated as "no genre". An empty label list in Freebase usually means "nobody tagged it", so using it as a negative example would teach the model something false.
 
@@ -233,7 +233,7 @@ Open `training/evaluate.py` and step 4 of `training/train.py`.
 
 **Baselines give the numbers meaning.**
 - *Always yes* (tag every movie with every genre): recall is 1 and precision equals prevalence, so F1 = 2p / (1 + p). That gives micro 0.257 and macro 0.239. Drama's always-yes F1 is 0.688 just because half of all movies are dramas, which is why Drama's 0.776 is less impressive than Western's 0.746 against a baseline of 0.052.
-- *Always Drama and Comedy* (the two most common genres): micro-F1 0.407 and per-movie F1 0.420. For those two averages it's a stronger guess than always-yes, and no other fixed set of genres does better on the training data. For a single genre, and so for macro-F1, always-yes is still the best a guess that ignores the plot can do.
+- *Always Drama and Comedy* (the two most common genres): micro-F1 0.407 and per-movie F1 0.420. For those two averages it's a stronger guess than always-yes, and no other fixed set of genres does better on the training data. For a single genre, and so for macro-F1, always-yes is still the best you can do without reading the plot.
 - *Same model at 0.5*: shows what threshold tuning bought (see §7).
 
 **Bootstrap confidence intervals** (`bootstrap_f1`). The test set is one sample of movies, and a different sample would give a slightly different score. The code resamples the 5,760 test movies *with replacement* 1,000 times and scores each resample. The middle 95% is the interval: micro-F1 0.636–0.649, macro-F1 0.588–0.608. The ±0.01 tells you not to read much into differences smaller than that.
@@ -329,7 +329,7 @@ Details worth knowing:
 **`home_page.dart`: the screen.**
 - **State:** a `StatefulWidget` holds the text controller and the latest `Prediction`, and disposes the controller in `dispose()`.
 - **Predict** calls `model.predict(text)` inside `setState`. It took about 0.8 ms for an average plot on a laptop (a one-off measurement), and a phone is a few times slower but still far below one frame, so it runs on the UI thread.
-- **Guarding against no input:** an empty box shows a SnackBar asking for a plot. Text with *no* known words shows a message and no genres, because otherwise the intercepts alone would produce a meaningless "Drama" (§10). A code review found this bug, and two widget tests now pin the fix.
+- **Guarding against no input:** an empty box shows a SnackBar asking for a plot. It calls `clearSnackBars()` first, so quick extra taps don't queue up copies of it. Text with *no* known words shows a message and no genres, because otherwise the intercepts alone would produce a meaningless "Drama" (§10). A code review found this bug, and two widget tests now pin the fix.
 - **Few known words warning:** with 1–7 known words, a warning says the results are shaky, which is honest about garbage in, garbage out.
 - **Genre cards** show the probability, a bar with a tick at the threshold (`LayoutBuilder` supplies the width for positioning the tick), and the top words as chips.
 - **"Other genres"** is an `ExpansionTile`. `key: ObjectKey(prediction)` gives it a fresh state for each new prediction, so `initiallyExpanded` (open when nothing passed its threshold) takes effect again. Its percentages are rounded *down*. Otherwise 61.7% against a 62% threshold would read "62% (needs 62%)", which looks like it should have passed.
@@ -364,7 +364,7 @@ Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests
 The widget tests in `app_test.dart` check that:
 - typing a western shows a Western card with "cattle";
 - a one-word input shows the warning;
-- an empty box asks for a plot;
+- an empty box asks for a plot, and extra taps replace the message instead of queueing copies;
 - unknown words show no genres (not even "Drama");
 - the About page shows scores and credits.
 
