@@ -6,7 +6,7 @@ Every number here comes from a real run:
 - the scores come from `training/train.py` and are saved in `training/results/`;
 - the comparisons between settings come from `training/experiments.py` and are saved in `training/results/experiments.txt`;
 - the two tables in §13 come from `training/top_words.py`;
-- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, and the Crime-label, Stooges and Bollywood breakdowns (§3, §8 and §13).
+- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, the genre-map gaps (§3), the vocabulary tie (§9), and the Stooges and Bollywood breakdowns (§8 and §13).
 
 **Contents**
 
@@ -72,7 +72,11 @@ It's licensed CC BY-SA 3.0 US. That means you must credit it (the README and the
 
 Action, Adventure, Comedy, Crime, Drama, Family, Fantasy, Horror, Musical, Mystery, Romance, Science Fiction, Thriller, War, Western.
 
-A sub-genre can count toward several genres ("Romantic comedy" → Comedy and Romance; "Crime Thriller" → Crime and Thriller). The map is hand-written, and that's deliberate: it's short, readable, and every choice in it can be defended. It has one known gap: the plain label "Crime" (on 26 movies with plots) is missing, so 18 of the kept movies lack a Crime tag they should have. Fixing it means retraining, so the report lists it as a limitation instead.
+A sub-genre can count toward several genres ("Romantic comedy" → Comedy and Romance; "Crime Thriller" → Crime and Thriller). The map is hand-written, and that's deliberate: it's short and readable. It isn't complete, though:
+- The plain label "Crime" (on 26 movies with plots) is missing, so 18 of the kept movies lack a Crime tag they should have.
+- About 40 other labels that contain a genre's name are missing too, such as "Animated Musical", "Spaghetti Western", "Comedy horror" (even though "Horror Comedy" is mapped) and "Romantic fantasy". Most of their movies carry a mapped label for that genre anyway, but "Animated Musical" alone leaves 24 kept movies without a Musical tag.
+
+All told, each genre is missing its tag on under 2% of its movies, and the test set is missing about 0.2% of its tags. That's too few to move the overall scores much. Fixing the gaps means retraining, which changes every number, so they're left as a known limitation.
 
 A movie whose labels map to none of the 15 is **dropped**, not treated as "no genre". An empty label list in Freebase usually means "nobody tagged it", so using it as a negative example would teach the model something false.
 
@@ -142,7 +146,7 @@ Then the whole vector is divided by its length (L2 norm), so it has length 1.
 **Vocabulary settings:**
 - `min_df=5`: a word must appear in at least 5 training plots. That drops typos and one-off character names.
 - `max_df=0.5`: a word in more than half of all plots is dropped ("the", "and", "his"). That's why there's no stop-word list. scikit-learn's built-in English list has known problems anyway (it includes "fire", "system" and "bill").
-- `max_features=20_000`: of what's left, keep the 20,000 most frequent words.
+- `max_features=20_000`: of what's left, keep the 20,000 most frequent words. The cut-off lands in a tie, which matters if you retrain on a different computer (§9).
 
 **Fitted on training data only.** `fit_transform(train)`, then `transform(val)` and `transform(test)`. If the IDF were computed on test plots too, information about the test set would leak into the features.
 
@@ -269,7 +273,9 @@ That's 300,000 weights plus 20,000 IDF values. Numbers are **rounded to 7 decima
 
 **Reproducible.**
 - **Same machine:** running `train.py` twice produced a byte-for-byte identical `model.json` (checked by comparing file hashes). The seed is fixed and every package is pinned in `requirements.txt`.
-- **Another machine:** a different CPU or operating system can give different low-level maths results in the last digit, so the file could differ in its final decimal places. The export check's 1e-6 tolerance is far larger than that.
+- **Another machine:** two things can change the result.
+  - **Rounding in the last digit.** A different CPU or maths library can round differently, so some weights could differ in their final decimal place. The export check's 1e-6 tolerance is far larger than that.
+  - **A tie at the vocabulary cut-off, the bigger effect.** `max_features=20_000` keeps the words that appear most often, but the cut-off falls inside a tie: 539 words appear exactly 17 times in the training plots, and only 196 of them fit. scikit-learn picks those 196 with NumPy's default sort, which isn't stable (equal values can come out in any order), and NumPy runs different sort code on different CPUs. On the PC that made the committed files, it picks the same 196 every time. With NumPy's AVX2 code switched off (`NPY_DISABLE_CPU_FEATURES=X86_V3`), 135 of the 20,000 words changed, 9 of the 15 thresholds moved by up to 0.04, and micro/macro-F1 came out 0.644/0.597 instead of 0.643/0.598 (a one-off check). Going by NumPy's source code, Macs with Apple chips use the same plain sort as that run, so they should see a similar shift. The fix is to break the tie with a fixed rule, for example by count and then alphabetically. That needs a retrain, so it's left for the next one.
 
 **`reference.py` is the specification.** It's the app's prediction algorithm in plain Python, with no NumPy and no scikit-learn, reading `model.json`. The Dart code is a line-by-line translation of it. Two details:
 - **Explicit loops instead of `sum()`.** Since Python 3.12, `sum()` of floats uses compensated (extra-precise) addition, while Dart's loop is ordinary addition. The difference is around 1e-16, but the reference should do exactly what Dart does.
@@ -342,7 +348,7 @@ The screenshots in `docs/` are from that run.
 
 ## 12. Tests
 
-Run `pytest training` (31 tests) and `cd app && flutter test` (26 tests).
+Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests).
 
 | Test file | What it proves |
 |---|---|
@@ -418,7 +424,7 @@ The general point is that a model learns whatever correlates with the labels, wh
 ## 14. Limitations and next steps
 
 **Limitations**
-- **Data:** the labels are noisy and incomplete (Freebase), and the data is from 2012.
+- **Data:** the labels are noisy and incomplete (Freebase), the genre map misses some labels (§3), and the data is from 2012.
 - **Leakage:** film series appear in both train and test, so some scores (Family, Comedy) are a bit optimistic (§8).
 - **Writing style:** it's trained on English Wikipedia's style. A one-line pitch or a plot written in another language will work poorly, and the app warns when few words are known.
 - **Tokenizer:** the ASCII-only tokenizer splits accented words.

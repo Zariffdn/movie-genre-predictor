@@ -125,6 +125,9 @@ python training/experiments.py           # optional, ~4 min: the settings compar
 python training/top_words.py             # optional: what each genre's model learned
 ```
 
+- **Windows PowerShell:** if activating fails with "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt.
+- **Other computers:** a different kind of CPU, such as an Apple Silicon Mac, can make `train.py` pick a slightly different vocabulary, so its scores can differ a little from the committed ones ([why](STUDY.md#9-export-and-the-reference-implementation)).
+
 Flutter 3.44.2 or newer (Dart 3.12.2+, as `app/pubspec.yaml` requires):
 
 ```sh
