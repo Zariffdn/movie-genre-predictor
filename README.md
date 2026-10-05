@@ -1,5 +1,7 @@
 # Movie Genre Predictor
 
+<img src="docs/logo/png/app-icon-rounded-512.png" width="96" align="right" alt="App icon: a white film tag on a purple tile">
+
 [![Tests](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml/badge.svg)](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml)
 
 Paste a movie plot and get its genres, on your phone, with no internet connection.
@@ -109,7 +111,7 @@ app/                    Flutter (Android + iOS)
   lib/src/genre_model.dart  prediction + explanations
   lib/src/home_page.dart, about_page.dart, example_plots.dart
   test/                   tokenizer, parity and widget tests
-docs/                   screenshots, the report (PDF and Word) and the slides
+docs/                   screenshots, the report (PDF and Word), the slides, and the app icon (logo/)
 STUDY.md                a guided walkthrough of the code
 ```
 
