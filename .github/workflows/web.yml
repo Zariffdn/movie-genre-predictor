@@ -1,0 +1,76 @@
+# Builds the Flutter app for the web and publishes it with GitHub Pages, so
+# anyone can use it in a browser without installing anything:
+# https://zariffdn.github.io/movie-genre-predictor/
+#
+# Switch Pages on once, before the first push: Settings > Pages > Build and
+# deployment > Source: GitHub Actions. Until then this workflow fails at
+# configure-pages with "Get Pages site failed".
+name: Web app
+
+on:
+  push:
+    branches: [main]
+    # Only when the app changes, so edits to README.md, STUDY.md or docs/
+    # leave the site alone.
+    paths:
+      - "app/**"
+      - ".github/workflows/web.yml"
+  # Lets you publish again by hand, from the Actions tab. Run on another
+  # branch, it only tests and builds.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch at a time. A newer push waits for the running one instead
+# of cancelling a deployment halfway.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages looks up the site's address
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      # Pinned to a commit, not a tag, because this job's output is published
+      # to everyone who opens the site. The commit is the v2.23.0 release.
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.44.2"
+          channel: stable
+          cache: true
+      - id: pages
+        uses: actions/configure-pages@v6
+      # Never publish a build that fails the app's tests.
+      - run: flutter test
+      # The site lives at /movie-genre-predictor/, not at the root, so the app
+      # has to be told where to load its files from.
+      - run: flutter build web --release --base-href "$BASE_PATH/"
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/build/web
+
+  deploy:
+    name: Publish
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # to publish the site
+      id-token: write # to prove the upload comes from this repo's workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

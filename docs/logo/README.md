@@ -24,6 +24,11 @@ Where the app uses them:
 - **Android 8 and later:** the adaptive icon in `app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`. Its foreground is the tag as a vector (`drawable/ic_launcher_foreground.xml`) and its background is `ic_launcher_background` in `values/colors.xml`. The same vector is the monochrome layer, so the icon follows the wallpaper colours when themed icons are on (Android 13 and later).
 - **Android 7:** `mipmap-*/ic_launcher.png`.
 - **iOS:** `app/ios/Runner/Assets.xcassets/AppIcon.appiconset/`. The PNGs have no alpha channel, because App Store Connect rejects icons that have one.
+- **Web:** in `app/web/`.
+  - `favicon.png` is `app-icon-small.svg` at 32 pixels, with rounded corners.
+  - `icons/Icon-192.png` and `Icon-512.png` are the rounded tile, like `png/app-icon-rounded-512.png`.
+  - `icons/Icon-maskable-*.png` are for browsers that cut the icon to their own shape. Every shape keeps at least a centred circle of radius 40% of the width, so the tile is full-bleed and the mark is 89% of its size on the rounded tile. Its farthest point then sits at 30/33 of that circle's radius, the same share as on Android. `Icon-maskable-512.png` is also the picture in link previews (`og:image` in `index.html`), because it has no transparent corners.
+  - `icons/apple-touch-icon.png` is a copy of the 180-pixel iOS icon, for "Add to Home Screen" on iPhone.
 
 ## Colour
 

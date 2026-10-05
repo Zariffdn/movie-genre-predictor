@@ -1,6 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'genre_model.dart';
+
+/// The web version needs the network to load the page, so it can't promise
+/// "no internet connection". It can promise that the text stays put.
+const _whereItRuns = kIsWeb
+    ? 'Everything runs in your browser, so your text is never sent anywhere.'
+    : 'Everything runs on your phone, with no internet connection.';
 
 /// How the model works, how well it did on the test set, and dataset credits.
 class AboutPage extends StatelessWidget {
@@ -21,7 +28,7 @@ class AboutPage extends StatelessWidget {
             const _Section(
               title: 'How it works',
               body:
-                  'Everything runs on your phone, with no internet connection. '
+                  '$_whereItRuns '
                   'The app splits your text into words and weighs each one by how '
                   'unusual it is across movie plots (TF-IDF). Then 15 small logistic '
                   'regression models, one per genre, each turn those weights into a '

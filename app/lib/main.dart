@@ -9,12 +9,16 @@ import 'src/home_page.dart';
 
 void main() => runApp(const GenreApp());
 
-/// Reads the model bundled with the app. It never touches the network.
+/// Reads the model bundled with the app. On a phone that never touches the
+/// network. On the web the browser downloads it from the site, along with the
+/// rest of the app.
 ///
 /// The JSON is 3.5 MB, so it is decoded on a background isolate with
 /// compute(). That keeps the loading spinner moving instead of freezing the
-/// UI for a moment. `cache: false` stops the bundle from keeping a second
-/// copy of the 3.5 MB string in memory after it has been parsed.
+/// UI for a moment. (The web has no isolates, so there compute() runs on the
+/// main thread and the spinner does pause.) `cache: false` stops the bundle
+/// from keeping a second copy of the 3.5 MB string in memory after it has
+/// been parsed.
 Future<GenreModel> loadBundledModel() async {
   final text = await rootBundle.loadString('assets/model.json', cache: false);
   return compute(_parseModel, text);

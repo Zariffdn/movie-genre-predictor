@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movie_genre_predictor/main.dart';
 import 'package:movie_genre_predictor/src/example_plots.dart';
@@ -35,6 +36,36 @@ void main() {
     expect(
       find.descendant(of: western, matching: find.text('cattle')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('top words are read out as words, not as checkboxes', (
+    tester,
+  ) async {
+    // A Chip marks itself as selectable. Phones don't announce that, but the
+    // web reads each word out as an unticked checkbox, and these words can't
+    // be picked.
+    await tester.pumpWidget(GenreApp(loadModel: () async => model));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), examplePlots.first);
+    await tester.tap(find.text('Predict genres'));
+    await tester.pumpAndSettle();
+
+    // Only the node that reads the word: "Other genres" is a ListTile, which
+    // has a selected state of its own.
+    final word = find.semantics.byLabel(RegExp('gunslinger'));
+    expect(word, findsOne);
+    expect(
+      find.semantics.descendant(
+        of: word,
+        matching: find.semantics.byAnyFlag([
+          SemanticsFlag.hasCheckedState,
+          SemanticsFlag.hasSelectedState,
+        ]),
+        matchRoot: true,
+      ),
+      findsNothing,
     );
   });
 

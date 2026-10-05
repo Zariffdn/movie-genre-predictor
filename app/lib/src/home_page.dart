@@ -236,10 +236,18 @@ class _GenreCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
+                  // On the web, a Chip tells screen readers it's an unticked
+                  // checkbox, so each word is read out as plain text instead.
+                  // (On phones this also reads the words with the rest of the
+                  // card, rather than one at a time.)
                   for (final word in genre.topWords)
-                    Chip(
-                      label: Text(word.word),
-                      visualDensity: VisualDensity.compact,
+                    Semantics(
+                      label: word.word,
+                      excludeSemantics: true,
+                      child: Chip(
+                        label: Text(word.word),
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                 ],
               ),

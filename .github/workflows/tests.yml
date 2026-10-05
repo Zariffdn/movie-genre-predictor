@@ -41,3 +41,6 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      # web.yml publishes the web version from main. This catches code that
+      # won't compile for the web (a dart:io import, say) before it gets there.
+      - run: flutter build web

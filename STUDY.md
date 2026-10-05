@@ -6,7 +6,7 @@ Every number here comes from a real run:
 - the scores come from `training/train.py` and are saved in `training/results/`;
 - the comparisons between settings come from `training/experiments.py` and are saved in `training/results/experiments.txt`;
 - the two tables in §13 come from `training/top_words.py`;
-- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, the genre-map gaps (§3), the Drama-and-Comedy baseline (§8), the vocabulary tie (§9), and the Stooges and Bollywood breakdowns (§8 and §13).
+- the rest come from one-off checks that no script repeats: corpus counts, timings, file sizes, the genre-map gaps (§3), the Drama-and-Comedy baseline (§8), the vocabulary tie (§9), the web version's checks (§11), and the Stooges and Bollywood breakdowns (§8 and §13).
 
 **Contents**
 
@@ -20,7 +20,7 @@ Every number here comes from a real run:
 8. [Evaluation](#8-evaluation) · `evaluate.py`, `train.py`
 9. [Export and the reference implementation](#9-export-and-the-reference-implementation) · `export.py`, `reference.py`
 10. [Prediction in Dart](#10-prediction-in-dart) · `genre_model.dart`
-11. [The Flutter app](#11-the-flutter-app) · `main.dart`, `home_page.dart`, `about_page.dart`
+11. [The Flutter app](#11-the-flutter-app) · `main.dart`, `home_page.dart`, `about_page.dart`, `web/`
 12. [Tests](#12-tests)
 13. [What the model learned, and its biases](#13-what-the-model-learned-and-its-biases) · `top_words.py`
 14. [Limitations and next steps](#14-limitations-and-next-steps)
@@ -39,7 +39,7 @@ training/ (Python)                                        app/ (Flutter)
 corpus → map labels → split → tokenize → TF-IDF → 15 × LR → model.json → tokenize → TF-IDF → 15 × sigmoid → genres
 ```
 
-**Why on-device?** It works offline, it's instant, it costs nothing to run, and the user's text never leaves the phone. The price is that the model has to be small and simple enough to re-implement by hand.
+**Why on-device?** It works offline, it's instant, it costs nothing to run, and the user's text never leaves the phone. The price is that the model has to be small and simple enough to re-implement by hand. The same choice is what makes the web version (§11) free to host: GitHub Pages only has to serve files, and the predictions run in the browser.
 
 **Why TF-IDF + logistic regression, and not a neural network?**
 - It's a strong baseline for text classification and trains in about a minute on a laptop.
@@ -347,9 +347,18 @@ Details worth knowing:
 
 The screenshots in `docs/` are from that run.
 
+**The web version.** The same code runs in a browser at <https://zariffdn.github.io/movie-genre-predictor/>, so people can try it without installing anything.
+- **How it's published:** `flutter build web` compiles the Dart code to JavaScript. On every push to `main` that changes `app/`, `.github/workflows/web.yml` runs the Flutter tests, builds the site and publishes it with GitHub Pages.
+- **`--base-href`:** the site lives at `/movie-genre-predictor/`, not at the root of the domain, so the build is told that path. Without it, the page would ask for `flutter_bootstrap.js` at the root of the domain, get a 404 and never start.
+- **No isolates:** a browser tab can't run a background isolate, so on the web `compute()` runs `_parseModel` on the main thread, and the spinner does stop while it runs. In Chrome on a laptop the parse took about 35 ms (a one-off measurement), about two frames.
+- **Same answers:** on the web, every Dart number becomes a JavaScript number, a 64-bit float like Dart's `double`. `flutter test` runs on the Dart VM, not in a browser, so the parity checks (§12) were run once on the code compiled to JavaScript: all 48 cases passed, and the largest difference from the Dart VM's probabilities was 2.2e-16.
+- **Private, but not offline:** the text you type never leaves the browser. Pressing Predict sends nothing: Chrome's network log stayed empty. One thing can reach the network while you type. If the text has a character the loaded fonts can't draw, such as an emoji or a letter from another alphabet, Flutter downloads a font for it from `fonts.gstatic.com`. On a computer even "é" or a curly quote can do this. The request names a font, not your text. The page itself has to be downloaded first, too: GitHub Pages serves the compiled app (`main.dart.js`, 2.5 MB) and `model.json` (3.5 MB), and Google's servers (`gstatic.com`) serve Flutter's rendering engine (CanvasKit) and the Roboto font. That's why the About page says "your text is never sent anywhere" on the web, instead of "no internet connection".
+- **Loading spinner:** `web/index.html` shows a spinner in the app's colours while the app downloads, so the page isn't blank for those seconds. `web/flutter_bootstrap.js` removes it when Flutter reports its first frame (the `flutter-first-frame` event), so there's no blank moment before the app's own spinner. If the app can't start, for example because WebAssembly is turned off or `www.gstatic.com` is blocked, a script in `index.html` replaces the spinner with a message saying so.
+- **Screen readers:** on the web, Flutter's `Chip` tells screen readers it's an unticked checkbox. The top words can't be ticked, so `home_page.dart` gives each one a plain text label instead, and a widget test (§12) checks that the node that reads a word claims no checked or selected state.
+
 ## 12. Tests
 
-Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests). GitHub Actions runs both on a clean Linux machine for every push, plus `flutter analyze` and a `dart format` check (`.github/workflows/tests.yml`).
+Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (27 tests). GitHub Actions runs both on a clean Linux machine for every push, plus `flutter analyze`, a `dart format` check and a web build (`.github/workflows/tests.yml`). The web workflow (`.github/workflows/web.yml`) runs `flutter test` again before it publishes anything (§11).
 
 | Test file | What it proves |
 |---|---|
@@ -363,6 +372,7 @@ Run `pytest training` (31 tests). Then `cd app` and run `flutter test` (26 tests
 
 The widget tests in `app_test.dart` check that:
 - typing a western shows a Western card with "cattle";
+- the top words are read out as words, not as checkboxes (§11);
 - a one-word input shows the warning;
 - an empty box asks for a plot, and extra taps replace the message instead of queueing copies;
 - unknown words show no genres (not even "Drama");
@@ -454,3 +464,4 @@ Doing these is the fastest way to own the code.
    - Movies that were dropped for having no genre may now be kept. That reshuffles the split, so *every* genre's scores move a little, not just Sports.
 5. **Explain one prediction by hand.** Pick a short plot, run it through `reference.py` in a Python shell, and check that `intercept + sum of contributions` gives the logit behind the probability.
 6. **Find a failure.** Type a plot the app gets wrong. Look at the top words. Is the model wrong, or is the plot ambiguous?
+7. **Watch the network.** In `app/`, run `flutter run -d chrome --release`, open Chrome's DevTools on the Network tab, and press Try an example. Nothing is sent. Now type an emoji: what is downloaded, from where, and does the request contain your text? Then reload the page: what *is* downloaded, how big is it, and which files come from somewhere other than your own computer?

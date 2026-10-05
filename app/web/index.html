@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    The path the site is served from. `flutter build web --base-href` fills it
+    in, and it has to start and end with "/". The GitHub Pages workflow
+    (.github/workflows/web.yml) passes "/movie-genre-predictor/"; `flutter run`
+    uses "/".
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <!--
+    So the loading spinner is phone-sized too. Flutter replaces this tag once
+    it starts, and a debug run prints a warning about that, which is expected.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paste a movie plot and get its genres. It runs in your browser, so your text is never sent anywhere.">
+  <!--
+    The colour of the browser's bar: the app's background. Flutter adds its own
+    theme-color tag later, and the browser uses the first one that matches.
+  -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fef7ff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151218">
+
+  <!--
+    The card that chat apps and social sites show for a shared link. They don't
+    run the app, so this is all they see. The image must be a full URL.
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Movie Genre Predictor">
+  <meta property="og:description" content="Paste a movie plot and get its genres. It runs in your browser, so your text is never sent anywhere.">
+  <meta property="og:image" content="https://zariffdn.github.io/movie-genre-predictor/icons/Icon-maskable-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="App icon: a white film tag on a purple tile">
+  <meta name="twitter:card" content="summary">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Genre Predictor">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Movie Genre Predictor</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    A spinner for the few seconds it takes to download the app, which would
+    otherwise be a blank page. It uses the colours of the app's own loading
+    screen, which takes over while the model loads. flutter_bootstrap.js
+    removes it once Flutter has drawn its first frame.
+  -->
+  <style>
+    :root {
+      --background: #fef7ff;
+      --text: #1d1b20;
+      --spinner: #68548e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151218;
+        --text: #e6e0e9;
+        --spinner: #d3bcfd;
+      }
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #loading .spinner {
+      width: 36px;
+      height: 36px;
+      box-sizing: border-box;
+      border: 4px solid transparent;
+      border-top-color: var(--spinner);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #loading .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .message {
+      max-width: 32em;
+      margin: 24px;
+      text-align: center;
+    }
+  </style>
+  <noscript>
+    <style>#loading { display: none; }</style>
+  </noscript>
+</head>
+<body>
+  <div id="loading" role="status">
+    <div class="spinner"></div>
+    <span class="label">Loading Movie Genre Predictor…</span>
+  </div>
+  <noscript>
+    <p class="message">Movie Genre Predictor needs JavaScript to run.</p>
+  </noscript>
+  <script>
+    // If the app can't start, say so instead of spinning forever. That happens
+    // when WebAssembly is turned off (for example by Lockdown Mode on an iPhone
+    // or Mac), when www.gstatic.com is blocked, or when a download fails. Once
+    // the app is running the spinner is gone, and this does nothing.
+    (function () {
+      function showLoadError() {
+        var loading = document.getElementById('loading');
+        if (!loading) return;
+        loading.innerHTML =
+          '<p class="message">Movie Genre Predictor couldn\'t start. ' +
+          'Check your connection and reload the page. If that doesn\'t help, ' +
+          'your browser may have WebAssembly turned off (for example by ' +
+          'Lockdown Mode on an iPhone or Mac), or your network may block ' +
+          'www.gstatic.com, where the app\'s drawing engine comes from.</p>';
+      }
+      // `true` also catches a script that fails to download, whose error
+      // event doesn't bubble up to the window.
+      window.addEventListener('error', showLoadError, true);
+      window.addEventListener('unhandledrejection', showLoadError);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

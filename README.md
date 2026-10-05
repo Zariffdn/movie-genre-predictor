@@ -4,9 +4,11 @@
 
 [![Tests](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml/badge.svg)](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml)
 
-Paste a movie plot and get its genres, on your phone, with no internet connection.
+Paste a movie plot and get its genres, on your phone with no internet connection, or in your browser with nothing to install.
 
-The model is a TF-IDF + logistic regression classifier (one per genre) built in Python from 38,397 Wikipedia plot summaries: 26,877 for training, and the rest for validation and a held-out test. Its weights are exported to a JSON file, and a Flutter app bundles that file and makes predictions in plain Dart. There is no server and no ML runtime, and the Android release build doesn't even request network permission. For each predicted genre, the app also shows the words in your text that pushed hardest toward it.
+**Try it in your browser:** <https://zariffdn.github.io/movie-genre-predictor/>. Your text is never sent anywhere.
+
+The model is a TF-IDF + logistic regression classifier (one per genre) built in Python from 38,397 Wikipedia plot summaries: 26,877 for training, and the rest for validation and a held-out test. Its weights are exported to a JSON file, and a Flutter app bundles that file and makes predictions in plain Dart. No server runs the model, there's no ML runtime, and the Android release build doesn't even request network permission. The web version is the same Dart code compiled to JavaScript: GitHub Pages only hosts the files, and the predictions run in the browser. For each predicted genre, the app also shows the words in your text that pushed hardest toward it.
 
 <p align="center">
   <img src="docs/screenshot-prediction.png" width="280" alt="Prediction screen: Western 100% and Action 86%, each with the words that pointed to it">
@@ -104,13 +106,14 @@ training/               Python: data, training, evaluation, export
   tests/                  pytest
 shared/
   tokenizer_cases.json    tokenizer cases used by both languages
-app/                    Flutter (Android + iOS)
+app/                    Flutter (Android, iOS and web)
   assets/model.json       the exported model (3.5 MB)
   lib/main.dart           loads the model, shows the home page
   lib/src/tokenizer.dart  the shared tokenizer, in Dart
   lib/src/genre_model.dart  prediction + explanations
   lib/src/home_page.dart, about_page.dart, example_plots.dart
   test/                   tokenizer, parity and widget tests
+  web/                    the web page around the app: loading spinner, icons
 docs/                   screenshots, the report (PDF and Word), the slides, and the app icon (logo/)
 STUDY.md                a guided walkthrough of the code
 ```
@@ -139,7 +142,10 @@ Flutter 3.44.2 or newer (Dart 3.12.2+, as `app/pubspec.yaml` requires):
 cd app
 flutter test
 flutter run                              # phone or emulator
+flutter run -d chrome                    # in a browser
 ```
+
+- **The web version** is built and published by [.github/workflows/web.yml](.github/workflows/web.yml) on every push to `main` that changes `app/`. It runs the Flutter tests first, so a build that fails them is never published. To publish a fork, enable its workflows on the Actions tab, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**, then run the Web app workflow from the Actions tab.
 
 ## Credits and licence
 
