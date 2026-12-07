@@ -53,8 +53,10 @@ jobs:
       # Never publish a build that fails the app's tests.
       - run: flutter test
       # The site lives at /movie-genre-predictor/, not at the root, so the app
-      # has to be told where to load its files from.
-      - run: flutter build web --release --base-href "$BASE_PATH/"
+      # has to be told where to load its files from. --no-web-resources-cdn
+      # serves the drawing engine (CanvasKit) from the site itself instead of
+      # www.gstatic.com, which the page's Content-Security-Policy relies on.
+      - run: flutter build web --release --no-web-resources-cdn --base-href "$BASE_PATH/"
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
