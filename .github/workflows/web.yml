@@ -39,16 +39,17 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v7
-      # Pinned to a commit, not a tag, because this job's output is published
-      # to everyone who opens the site. The commit is the v2.23.0 release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Every action here is pinned to a commit, not a tag, because this
+      # job's output is published to everyone who opens the site. Dependabot
+      # proposes newer commits once a month.
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: "3.44.2"
           channel: stable
           cache: true
       - id: pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # Never publish a build that fails the app's tests.
       - run: flutter test
       # The site lives at /movie-genre-predictor/, not at the root, so the app
@@ -56,7 +57,7 @@ jobs:
       - run: flutter build web --release --base-href "$BASE_PATH/"
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: app/build/web
 
@@ -73,4 +74,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

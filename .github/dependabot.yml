@@ -1,0 +1,32 @@
+# Monthly update pull requests, each checked by the Tests workflow.
+#
+# A release is proposed only once it has been out for seven days (GitHub's
+# default is three), because a hijacked package version is usually caught and
+# pulled within that window. Security updates ignore the cooldown and still
+# open at once.
+#
+# The Python packages in training/requirements.txt are pinned to the versions
+# the published results came from, so they get security updates only:
+# open-pull-requests-limit 0 turns off routine version bumps for them.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: pub
+    directory: /app
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: pip
+    directory: /training
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
