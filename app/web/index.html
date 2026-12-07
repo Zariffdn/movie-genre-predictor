@@ -14,8 +14,8 @@
     Content-Security-Policy. GitHub Pages can't send headers, so it is a meta
     tag. Everything comes from this site (the build uses
     --no-web-resources-cdn, so the drawing engine is served from here too),
-    except fonts.gstatic.com: when the text has a character the bundled fonts
-    can't draw, such as an emoji, Flutter downloads a font for it from there.
+    except fonts.gstatic.com, where Flutter gets the Roboto font, and a
+    fallback font when the text has a character Roboto can't draw (an emoji).
     wasm-unsafe-eval lets the drawing engine's WebAssembly run; it does not
     allow eval(). Flutter sets styles inline, hence unsafe-inline for styles.
     frame-ancestors only works as a header, so it isn't here.
