@@ -347,7 +347,7 @@ Details worth knowing:
 
 The screenshots in `docs/` are from that run.
 
-**The web version.** The same code runs in a browser at <https://zariffdn.github.io/movie-genre-predictor/>, so people can try it without installing anything.
+**The web version.** The same code runs in a browser at <https://zriffdnny.github.io/movie-genre-predictor/>, so people can try it without installing anything.
 - **How it's published:** `flutter build web` compiles the Dart code to JavaScript. On every push to `main` that changes `app/`, `.github/workflows/web.yml` runs the Flutter tests, builds the site and publishes it with GitHub Pages.
 - **`--base-href`:** the site lives at `/movie-genre-predictor/`, not at the root of the domain, so the build is told that path. Without it, the page would ask for `flutter_bootstrap.js` at the root of the domain, get a 404 and never start.
 - **No isolates:** a browser tab can't run a background isolate, so on the web `compute()` runs `_parseModel` on the main thread, and the spinner does stop while it runs. In Chrome on a laptop the parse took about 35 ms (a one-off measurement), about two frames.

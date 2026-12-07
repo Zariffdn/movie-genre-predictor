@@ -1,6 +1,6 @@
 # Builds the Flutter app for the web and publishes it with GitHub Pages, so
 # anyone can use it in a browser without installing anything:
-# https://zariffdn.github.io/movie-genre-predictor/
+# https://zriffdnny.github.io/movie-genre-predictor/
 #
 # Switch Pages on once, before the first push: Settings > Pages > Build and
 # deployment > Source: GitHub Actions. Until then this workflow fails at

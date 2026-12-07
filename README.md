@@ -2,11 +2,11 @@
 
 <img src="docs/logo/png/app-icon-rounded-512.png" width="96" align="right" alt="App icon: a white film tag on a purple tile">
 
-[![Tests](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml/badge.svg)](https://github.com/Zariffdn/movie-genre-predictor/actions/workflows/tests.yml)
+[![Tests](https://github.com/ZriffDnny/movie-genre-predictor/actions/workflows/tests.yml/badge.svg)](https://github.com/ZriffDnny/movie-genre-predictor/actions/workflows/tests.yml)
 
 Paste a movie plot and get its genres, on your phone with no internet connection, or in your browser with nothing to install.
 
-**Try it in your browser:** <https://zariffdn.github.io/movie-genre-predictor/>. Your text is never sent anywhere.
+**Try it in your browser:** <https://zriffdnny.github.io/movie-genre-predictor/>. Your text is never sent anywhere.
 
 The model is a TF-IDF + logistic regression classifier (one per genre) built in Python from 38,397 Wikipedia plot summaries: 26,877 for training, and the rest for validation and a held-out test. Its weights are exported to a JSON file, and a Flutter app bundles that file and makes predictions in plain Dart. No server runs the model, there's no ML runtime, and the Android release build doesn't even request network permission. The web version is the same Dart code compiled to JavaScript: GitHub Pages only hosts the files, and the predictions run in the browser. For each predicted genre, the app also shows the words in your text that pushed hardest toward it.
 
