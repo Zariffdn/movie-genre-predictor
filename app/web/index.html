@@ -10,6 +10,17 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!--
+    Content-Security-Policy. GitHub Pages can't send headers, so it is a meta
+    tag. Everything comes from this site (the build uses
+    --no-web-resources-cdn, so the drawing engine is served from here too),
+    except fonts.gstatic.com, where Flutter gets the Roboto font, and a
+    fallback font when the text has a character Roboto can't draw (an emoji).
+    wasm-unsafe-eval lets the drawing engine's WebAssembly run; it does not
+    allow eval(). Flutter sets styles inline, hence unsafe-inline for styles.
+    frame-ancestors only works as a header, so it isn't here.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <!--
     So the loading spinner is phone-sized too. Flutter replaces this tag once
@@ -121,28 +132,8 @@
   <noscript>
     <p class="message">Movie Genre Predictor needs JavaScript to run.</p>
   </noscript>
-  <script>
-    // If the app can't start, say so instead of spinning forever. That happens
-    // when WebAssembly is turned off (for example by Lockdown Mode on an iPhone
-    // or Mac), when www.gstatic.com is blocked, or when a download fails. Once
-    // the app is running the spinner is gone, and this does nothing.
-    (function () {
-      function showLoadError() {
-        var loading = document.getElementById('loading');
-        if (!loading) return;
-        loading.innerHTML =
-          '<p class="message">Movie Genre Predictor couldn\'t start. ' +
-          'Check your connection and reload the page. If that doesn\'t help, ' +
-          'your browser may have WebAssembly turned off (for example by ' +
-          'Lockdown Mode on an iPhone or Mac), or your network may block ' +
-          'www.gstatic.com, where the app\'s drawing engine comes from.</p>';
-      }
-      // `true` also catches a script that fails to download, whose error
-      // event doesn't bubble up to the window.
-      window.addEventListener('error', showLoadError, true);
-      window.addEventListener('unhandledrejection', showLoadError);
-    })();
-  </script>
+  <!-- Loaded before flutter_bootstrap.js, so it is listening when that starts. -->
+  <script src="load_error.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

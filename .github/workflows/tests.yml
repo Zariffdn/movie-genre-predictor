@@ -43,4 +43,4 @@ jobs:
       - run: flutter test
       # web.yml publishes the web version from main. This catches code that
       # won't compile for the web (a dart:io import, say) before it gets there.
-      - run: flutter build web
+      - run: flutter build web --no-web-resources-cdn
